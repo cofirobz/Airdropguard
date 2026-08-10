@@ -962,8 +962,8 @@ function FreeVsProSection() {
             <Link to="/auth" className="inline-flex min-h-[46px] items-center justify-center rounded-2xl bg-cyan-300 px-5 py-3 text-sm font-bold text-slate-950 transition-colors hover:bg-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-100 focus-visible:ring-offset-2 focus-visible:ring-offset-[#061025]">
               Start Free
             </Link>
-            <Link to="/auth" className="inline-flex min-h-[46px] items-center justify-center rounded-2xl border border-white/10 bg-white/[0.05] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-white/[0.08]">
-              Upgrade Later
+            <Link to="/pricing" className="inline-flex min-h-[46px] items-center justify-center rounded-2xl border border-white/10 bg-white/[0.05] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-white/[0.08]">
+              See Pricing
             </Link>
           </div>
         </div>
@@ -978,6 +978,11 @@ function FreeVsProSection() {
           </ul>
           <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-gray-300">
             Built for users who want clearer decisions and less noise.
+          </div>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link to="/pricing" className="inline-flex min-h-[46px] items-center justify-center rounded-2xl bg-cyan-300 px-5 py-3 text-sm font-bold text-slate-950 transition-colors hover:bg-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-100 focus-visible:ring-offset-2 focus-visible:ring-offset-[#061025]">
+              View Plans
+            </Link>
           </div>
         </div>
       </div>
