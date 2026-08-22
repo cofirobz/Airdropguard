@@ -18,7 +18,7 @@ import {
   getOpportunityScore, getAirdropRecommendation, getRecommendationMeta,
   getWhyWeLikeIt, getThingsToConsider,
   getOpportunityType, getOpportunityTypeTone, getOpportunityTypeBannerCopy,
-  getOpportunityTypeKey, getOpportunityScoreLabel,
+  getOpportunityTypeKey, getOpportunityScoreLabel, isScamAlertListing,
   getPastDistributionStatusKey, getPastDistributionStatusLabel, getPastDistributionStatusTone,
 } from '../lib/utils';
 import { buildPathWithSearch } from '../lib/routeLinks';
@@ -3113,6 +3113,7 @@ export default function AirdropDetailPage() {
       canonical={pageUrl}
       image={airdrop.logo_url || "https://airdropguard.com/airdrop_guards.png"}
       schema={airdropSchema}
+      noindex={isScamAlertListing(airdrop)}
     />
 
     <div className="mx-auto max-w-7xl px-4 pb-28 pt-6 sm:px-6 sm:py-10 lg:px-8 lg:pb-12">

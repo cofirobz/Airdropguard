@@ -4,9 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+  <!-- title/description/canonical/og:*/twitter:* are intentionally NOT duplicated here:
+       every route renders <SEO> (src/components/SEO.tsx), which sets all of these via
+       react-helmet-async on every page including the homepage. A static per-page-varying
+       duplicate here previously caused two conflicting canonical/og/description tags to
+       coexist in the DOM after hydration. <title> is kept below as the one exception,
+       since it is a DOM singleton (no duplication is possible) and is needed as a sane
+       fallback before JavaScript has run. -->
   <title>AirdropGuard | Verified Crypto Airdrops & Wallet Safety Tools</title>
-  <meta name="description" content="Discover verified crypto airdrops, review AI-assisted trust signals, check wallet safety and research before you connect." />
-  <link rel="canonical" href="https://airdropguard.com/" />
   <link rel="icon" type="image/png" href="/airdrop_guards.png" />
   <link rel="dns-prefetch" href="https://uxowlueodplfhxmjjqlv.supabase.co" />
   <link rel="preconnect" href="https://uxowlueodplfhxmjjqlv.supabase.co" crossorigin />
@@ -15,16 +20,6 @@
   <link rel="dns-prefetch" href="https://region1.google-analytics.com" />
   <link rel="preconnect" href="https://region1.google-analytics.com" crossorigin />
 
-  <meta property="og:title" content="AirdropGuard | Verified Crypto Airdrops & Wallet Safety Tools" />
-  <meta property="og:description" content="Discover verified crypto airdrops, review AI-assisted trust signals, check wallet safety and research before you connect." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://airdropguard.com/" />
-  <meta property="og:image" content="https://airdropguard.com/airdrop_guards.png" />
-
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="AirdropGuard | Verified Crypto Airdrops & Wallet Safety Tools" />
-  <meta name="twitter:description" content="Discover verified crypto airdrops, review AI-assisted trust signals, check wallet safety and research before you connect." />
-  <meta name="twitter:image" content="https://airdropguard.com/airdrop_guards.png" />
   <meta name="gridinsoft-key" content="go5giaevdmgto7qhepgzih5ag3xw9oplkwau4uqzea9m0ly1ze85gdql1ze6osik" />
 
   <script>
