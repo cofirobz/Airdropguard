@@ -63,7 +63,21 @@ function normalizeOpportunityTypeValue(value: unknown): OpportunityType | null {
   }
 }
 
+// Case-insensitive, whitespace-safe check for a scam_alert listing_state.
+// listing_state has historically been stored with inconsistent casing (see
+// the backfill in supabase/migrations/20260708233000_add_airdrop_opportunity_type.sql,
+// which had to lower() it for exactly this reason), so every scam_alert guard
+// must normalize before comparing rather than doing a strict `=== 'scam_alert'`.
+function isScamAlertState(listingState: unknown): boolean {
+  return typeof listingState === 'string' && listingState.trim().toLowerCase() === 'scam_alert';
+}
+
 export function getOpportunityTypeKey(a: ListingClassificationInput): OpportunityTypeKey | null {
+  // A scam_alert listing_state is authoritative and must take precedence over
+  // whatever opportunity_type happens to be set to — a scam-flagged listing
+  // must never be classified as anything else, regardless of other fields.
+  if (isScamAlertState(a.listing_state)) return 'scam_alert';
+
   const rawType = normalizeOpportunityTypeValue(a.opportunity_type);
   if (rawType) {
     switch (rawType) {
@@ -79,7 +93,7 @@ export function getOpportunityTypeKey(a: ListingClassificationInput): Opportunit
 
   const categories = Array.isArray(a.category) ? a.category : [];
 
-  if (a.listing_state === 'scam_alert' || categories.includes('Scam Alert')) return 'scam_alert';
+  if (categories.includes('Scam Alert')) return 'scam_alert';
   if (categories.includes('Points Program')) return 'points_program';
   if (categories.includes('Testnet')) return 'testnet';
   if (categories.includes('Verified Airdrop')) return 'confirmed_airdrop';
@@ -139,6 +153,10 @@ export function getStatusColor(status: AirdropStatus): string {
 export function getOpportunityType(
   a: ListingClassificationInput,
 ): OpportunityType {
+  // Same precedence rule as getOpportunityTypeKey: scam_alert overrides
+  // everything else, including the Speculative Token category check below.
+  if (isScamAlertState(a.listing_state)) return 'Scam Alert';
+
   const categories = Array.isArray(a.category) ? a.category : [];
 
   if (categories.includes('Speculative Token')) return 'Speculative Token';
@@ -146,7 +164,7 @@ export function getOpportunityType(
   const key = getOpportunityTypeKey(a);
   if (key) return OPPORTUNITY_TYPE_LABELS[key];
 
-  if (a.listing_state === 'verified' || a.human_verified) return 'Confirmed Airdrop';
+  if (isListingVerified(a)) return 'Confirmed Airdrop';
   return 'Potential Airdrop';
 }
 
@@ -161,6 +179,20 @@ export function isSpeculativeTokenListing(a: ListingClassificationInput): boolea
 export function isMainAirdropListing(a: ListingClassificationInput): boolean {
   const type = getOpportunityType(a);
   return type !== 'Speculative Token' && type !== 'Scam Alert';
+}
+
+// Single shared source of truth for "does this listing count as Verified".
+// listing_state === 'scam_alert' is checked first and unconditionally wins —
+// a scam-flagged listing can never evaluate as Verified here, regardless of
+// human_verified or any other field. Every UI surface that needs to decide
+// whether to show a "Verified" state should call this instead of
+// re-implementing the listing_state/human_verified check inline.
+export function isListingVerified(a: {
+  listing_state?: string | null;
+  human_verified?: boolean | null;
+}): boolean {
+  if (isScamAlertState(a.listing_state)) return false;
+  return a.listing_state === 'verified' || !!a.human_verified;
 }
 
 export function resolveListingStateFromCategory(a: ListingClassificationInput): Airdrop['listing_state'] {

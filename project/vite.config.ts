@@ -23,6 +23,7 @@ const NEGATIVE_STATE_VALUES = new Set([
   'under_review',
   'draft',
   'replaced_demo',
+  'scam_alert',
 ]);
 
 const NEGATIVE_STATE_FIELDS = ['review_status', 'listing_state', 'status', 'visibility'];

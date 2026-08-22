@@ -18,7 +18,7 @@ import { supabase } from '../lib/supabase';
 import { event as trackAnalyticsEvent } from '../lib/analytics';
 import { useAuth } from '../contexts/AuthContext';
 import type { AirdropWithTasks } from '../lib/types';
-import { getBookmarks, isMainAirdropListing } from '../lib/utils';
+import { getBookmarks, isMainAirdropListing, isListingVerified } from '../lib/utils';
 import { openCopilotWithPrompt } from '../lib/copilot';
 import { canonicalFromPath } from '../lib/seo';
 
@@ -1051,7 +1051,7 @@ export default function CustomerDashboard() {
     return Object.entries(tally).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'Moderate';
   })();
   const recentlyVerifiedCount = safeAirdrops.filter(item => {
-    if (item.listing_state !== 'verified' && !item.human_verified) return false;
+    if (!isListingVerified(item)) return false;
     const updatedTime = new Date(item.updated_at).getTime();
     return Number.isFinite(updatedTime) && Date.now() - updatedTime <= 72 * 3_600_000;
   }).length;

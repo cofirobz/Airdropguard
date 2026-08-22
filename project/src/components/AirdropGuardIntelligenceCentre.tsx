@@ -16,6 +16,7 @@ import {
   Zap,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { isListingVerified } from "../lib/utils";
 
 type Airdrop = {
   id: string;
@@ -977,7 +978,7 @@ function buildDiscoveryReasoning(a: Airdrop): DiscoveryReasoning {
     hasValue(a.docs_url) ? "New documentation published" : "",
     a.is_trending ? "Strong community growth" : "",
     !hasValue(a.contract_address) ? "Token not yet launched" : "",
-    a.listing_state === "verified" || a.human_verified ? "Strong security indicators" : "",
+    isListingVerified(a) ? "Strong security indicators" : "",
   ].filter(Boolean);
 
   const negativeSignals = [
@@ -1048,7 +1049,7 @@ function detectEvidenceReasons(a: Airdrop): string[] {
     source.includes("layer3") ? "Layer3 campaign" : "",
     source.includes("questn") ? "QuestN campaign" : "",
     !hasValue(a.contract_address) ? "Token not yet launched" : "",
-    lower(a.listing_state) === "verified" || a.human_verified ? "Strong security indicators" : "",
+    isListingVerified(a) ? "Strong security indicators" : "",
   ].filter(Boolean);
 
   return [...fromScoreReasons, ...inferred].filter((reason, index, arr) => arr.indexOf(reason) === index);
@@ -1071,7 +1072,7 @@ function compactReason(reason: string): string {
 function deriveRecommendationAction(a: Airdrop, confidencePct: number): "Research Further" | "Import" | "Monitor" | "Wait" | "Ignore" {
   if (Boolean(a.blacklist_reason) || Boolean(a.scam_reason)) return "Ignore";
   if (lower(a.risk_level) === "high" && confidencePct < 60) return "Wait";
-  if (lower(a.risk_level) === "low" && confidencePct >= 78 && (a.listing_state === "verified" || a.human_verified)) return "Import";
+  if (lower(a.risk_level) === "low" && confidencePct >= 78 && isListingVerified(a)) return "Import";
   if (confidencePct >= 60) return "Research Further";
   return "Monitor";
 }
