@@ -952,6 +952,12 @@ function aiConfidenceReasons(a: Airdrop) {
 }
 
 function stars(score: number | null) {
+  const value = score || 0;
+  if (value >= 80) return "★★★★★";
+  if (value >= 65) return "★★★★☆";
+  if (value >= 50) return "★★★☆☆";
+  return "★★☆☆☆";
+}
 
 type DiscoveryReasoning = {
   confidencePct: number;
@@ -1083,12 +1089,6 @@ function sentenceJoin(items: string[]): string {
   if (filtered.length === 1) return filtered[0];
   if (filtered.length === 2) return `${filtered[0]} and ${filtered[1]}`;
   return `${filtered.slice(0, -1).join(", ")}, and ${filtered[filtered.length - 1]}`;
-}
-  const value = score || 0;
-  if (value >= 80) return "★★★★★";
-  if (value >= 65) return "★★★★☆";
-  if (value >= 50) return "★★★☆☆";
-  return "★★☆☆☆";
 }
 
 function short(text: string, max = 60) {
