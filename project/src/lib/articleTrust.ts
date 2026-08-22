@@ -49,8 +49,8 @@ export const DEFAULT_ARTICLE_TRUST_PROFILES: ArticleTrustProfile[] = [
     sources: {
       officialDocsUrl: 'https://ethereum.org/en/security/',
       githubUrl: null,
-      officialWebsiteUrl: 'https://airdropguard.com',
-      officialXUrl: 'https://x.com/Dropguardai',
+      officialWebsiteUrl: null,
+      officialXUrl: null,
       officialBlogUrl: null,
     },
   },
@@ -67,8 +67,8 @@ export const DEFAULT_ARTICLE_TRUST_PROFILES: ArticleTrustProfile[] = [
     sources: {
       officialDocsUrl: null,
       githubUrl: null,
-      officialWebsiteUrl: 'https://airdropguard.com',
-      officialXUrl: 'https://x.com/Dropguardai',
+      officialWebsiteUrl: null,
+      officialXUrl: null,
       officialBlogUrl: null,
     },
   },
@@ -83,10 +83,10 @@ export const DEFAULT_ARTICLE_TRUST_PROFILES: ArticleTrustProfile[] = [
     lastUpdatedAt: DEFAULT_REVIEW_DATE,
     estimatedReadMinutes: 12,
     sources: {
-      officialDocsUrl: 'https://ethereum.org/en/security/scams/',
+      officialDocsUrl: 'https://ethereum.org/en/security/',
       githubUrl: null,
-      officialWebsiteUrl: 'https://airdropguard.com',
-      officialXUrl: 'https://x.com/Dropguardai',
+      officialWebsiteUrl: null,
+      officialXUrl: null,
       officialBlogUrl: null,
     },
   },
@@ -103,8 +103,8 @@ export const DEFAULT_ARTICLE_TRUST_PROFILES: ArticleTrustProfile[] = [
     sources: {
       officialDocsUrl: 'https://ethereum.org/en/layer-2/',
       githubUrl: null,
-      officialWebsiteUrl: 'https://airdropguard.com',
-      officialXUrl: 'https://x.com/Dropguardai',
+      officialWebsiteUrl: null,
+      officialXUrl: null,
       officialBlogUrl: null,
     },
   },
@@ -132,6 +132,58 @@ export function verificationStatusTone(status: VerificationStatus): string {
   return 'border-amber-500/30 bg-amber-500/10 text-amber-200';
 }
 
+// AirdropGuard's own domain/handles must never be presentable as an
+// "Official Source" — that panel exists to show independent, external
+// verification, and self-citation defeats its purpose. Compare on
+// normalized hostname (+ first path segment, for handle-style links like
+// an X profile) rather than string-matching the raw URL, so this can't be
+// bypassed by case, a trailing slash, a trailing DNS-root ".", a missing
+// scheme, a protocol-relative "//" form, a subdomain, or a link to a
+// specific post under the account — and so it can't accidentally reject
+// an unrelated domain that merely contains these strings as a substring
+// (e.g. "evilairdropguard.com" or "airdropguard.com.evil.com").
+const SELF_REFERENTIAL_X_HANDLE = 'dropguardai';
+
+// Used as the base for URL resolution so a protocol-relative ("//host") or
+// scheme-less ("host") href still resolves to its intended hostname
+// instead of throwing or silently inheriting an unrelated base. If
+// resolution against this base leaves the hostname unchanged, the href
+// had no scheme and didn't start with "//", so it's retried as if
+// "https://" had been prepended.
+const GUARD_BASE_HOSTNAME = 'sourcelinks-guard-base.invalid';
+const GUARD_BASE = `https://${GUARD_BASE_HOSTNAME}`;
+
+function resolveSourceUrl(href: string): URL | null {
+  try {
+    const direct = new URL(href, GUARD_BASE);
+    if (direct.hostname !== GUARD_BASE_HOSTNAME) return direct;
+  } catch {
+    // fall through to the bare-domain retry below
+  }
+
+  try {
+    return new URL(`https://${href.replace(/^\/+/, '')}`);
+  } catch {
+    return null;
+  }
+}
+
+function isSelfReferentialSource(href: string): boolean {
+  const url = resolveSourceUrl(href);
+  if (!url) return false;
+
+  const hostname = url.hostname.toLowerCase().replace(/\.+$/, '');
+
+  if (hostname === 'airdropguard.com' || hostname.endsWith('.airdropguard.com')) return true;
+
+  if (hostname === 'x.com' || hostname === 'twitter.com') {
+    const firstSegment = (url.pathname.split('/').filter(Boolean)[0] || '').toLowerCase();
+    if (firstSegment === SELF_REFERENTIAL_X_HANDLE) return true;
+  }
+
+  return false;
+}
+
 export function sourceLinks(profile: ArticleTrustProfile) {
   const links = [
     { label: 'Official Documentation', href: profile.sources.officialDocsUrl },
@@ -139,7 +191,7 @@ export function sourceLinks(profile: ArticleTrustProfile) {
     { label: 'Official Website', href: profile.sources.officialWebsiteUrl },
     { label: 'Official X Account', href: profile.sources.officialXUrl },
     { label: 'Official Blog', href: profile.sources.officialBlogUrl },
-  ].filter((link) => Boolean(link.href));
+  ].filter((link) => Boolean(link.href) && !isSelfReferentialSource(link.href as string));
 
   return links as Array<{ label: string; href: string }>;
 }
