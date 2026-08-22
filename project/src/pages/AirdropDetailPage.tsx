@@ -25,7 +25,7 @@ import { buildPathWithSearch } from '../lib/routeLinks';
 import { TrustScoreBadge } from '../components/TrustScoreSection';
 import CommunityResults from '../components/CommunityResults';
 import WalletSafetySnapshot from '../components/WalletSafetySnapshot';
-import { airdropSeoTitle, scamAlertSeoTitle, speculativeSeoTitle } from '../lib/seo';
+import { airdropSeoTitle, scamAlertSeoTitle, speculativeSeoTitle, getAirdropSeoDescription, getAirdropSchema } from '../lib/seo';
 
 type Tab = 'overview' | 'tasks' | 'analysis';
 
@@ -2922,23 +2922,7 @@ export default function AirdropDetailPage() {
   ];
   const pageUrl = `https://airdropguard.com/airdrop/${airdrop.slug}`;
 
-  const pageDescription = (() => {
-    const aiSummary = String(airdrop.ai_summary ?? '').trim();
-    if (aiSummary) return aiSummary;
-    if (isScamAlert) {
-      return `Learn why ${airdrop.name} is flagged, common scam indicators, rug pull risks and how to stay safe.`;
-    }
-    if (isSpeculativeToken) {
-      return `Research speculative crypto tokens with AI analysis, funding context, ecosystem signals and risk indicators for ${airdrop.name}.`;
-    }
-    return `AI-powered security review of the ${airdrop.name} airdrop. View trust score, estimated rewards, eligibility, funding, tasks, wallet safety checks and human verification.`;
-  })();
-
-  const breadcrumbSection = isScamAlert
-    ? { name: 'Scam Alerts', item: 'https://airdropguard.com/scam-alerts' }
-    : isSpeculativeToken
-      ? { name: 'Speculative Tokens', item: 'https://airdropguard.com/#speculative-tokens' }
-      : { name: 'Airdrops', item: 'https://airdropguard.com/' };
+  const pageDescription = getAirdropSeoDescription(airdrop, { isSpeculativeToken });
 
   const typeSpotlight = (() => {
     switch (opportunityTypeKey) {
@@ -3039,66 +3023,7 @@ export default function AirdropDetailPage() {
     }
   })();
 
-  const airdropSchema = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'Article',
-        '@id': `${pageUrl}#article`,
-        headline: isSpeculativeToken ? `${airdrop.name} Token Risk Guide` : `${airdrop.name} Airdrop Guide`,
-        description: pageDescription,
-        url: pageUrl,
-        image: airdrop.logo_url || 'https://airdropguard.com/airdrop_guards.png',
-        author: {
-          '@type': 'Organization',
-          name: 'AirdropGuard',
-          url: 'https://airdropguard.com',
-        },
-        publisher: {
-          '@type': 'Organization',
-          name: 'AirdropGuard',
-          logo: {
-            '@type': 'ImageObject',
-            url: 'https://airdropguard.com/airdrop_guards.png',
-          },
-        },
-        mainEntityOfPage: pageUrl,
-        articleSection: isSpeculativeToken ? 'Speculative Tokens' : 'Crypto Airdrops',
-        keywords: [
-          airdrop.name,
-          airdrop.ticker,
-          'crypto airdrop',
-          'airdrop guide',
-          'airdrop safety',
-          ...(airdrop.blockchain || []),
-        ].filter(Boolean),
-      },
-      {
-        '@type': 'BreadcrumbList',
-        '@id': `${pageUrl}#breadcrumb`,
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: 'Home',
-            item: 'https://airdropguard.com/',
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: breadcrumbSection.name,
-            item: breadcrumbSection.item,
-          },
-          {
-            '@type': 'ListItem',
-            position: 3,
-            name: airdrop.name,
-            item: pageUrl,
-          },
-        ],
-      },
-    ],
-  };
+  const airdropSchema = getAirdropSchema(airdrop, { isSpeculativeToken, description: pageDescription });
   const seoTitle = opportunityType === 'Scam Alert'
     ? scamAlertSeoTitle(airdrop.name)
     : isSpeculativeToken

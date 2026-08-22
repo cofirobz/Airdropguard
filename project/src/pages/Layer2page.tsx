@@ -14,6 +14,7 @@ import {
   verificationStatusLabel,
   verificationStatusTone,
 } from '../lib/articleTrust';
+import { getArticleSeo } from '../lib/articleSeo';
 
 const articleBlocks = [
   {
@@ -417,8 +418,8 @@ export default function Layer2page() {
     <main className="min-h-screen bg-slate-950 px-4 py-10 text-white sm:px-6 lg:px-8">
       <SEO
         title={profile.title}
-        description="Security-first strategy guide for Ethereum Layer 2 airdrops in 2026, with transparent verification and review provenance."
-        canonical="https://airdropguard.com/articles/layer-2-airdrops-2026"
+        description={getArticleSeo('layer-2-airdrops-2026').description}
+        canonical={getArticleSeo('layer-2-airdrops-2026').canonical}
         type="article"
         schema={articleSchema}
       />

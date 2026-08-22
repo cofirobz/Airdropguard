@@ -12,9 +12,11 @@ import {
   verificationStatusLabel,
   verificationStatusTone,
 } from '../lib/articleTrust';
+import { getArticleSeo } from '../lib/articleSeo';
 
 const articleKey = 'verify-crypto-airdrops-safely-2026';
-const canonical = 'https://airdropguard.com/articles/how-to-verify-crypto-airdrops-safely-2026';
+const articleSeo = getArticleSeo(articleKey);
+const canonical = articleSeo.canonical;
 
 const articleBlocks = [
   { type: 'p', text: 'If you searched for how to verify crypto airdrops safely 2026, you are already asking the right question. Airdrops can be a real way to discover early projects, but they are also one of the easiest places for phishing pages, fake social accounts, and malicious contracts to target beginners.' },
@@ -128,8 +130,8 @@ export default function VerifyCryptoAirdropsSafely2026Page() {
   return (
     <main className="min-h-screen bg-slate-950 px-4 py-10 text-white sm:px-6 lg:px-8">
       <SEO
-        title="How to Verify Crypto Airdrops Safely in 2026 | AirdropGuard"
-        description="Learn how to verify crypto airdrops safely in 2026 with a practical checklist, wallet safety rules, scam checks, and trusted research steps."
+        title={articleSeo.title as string}
+        description={articleSeo.description}
         canonical={canonical}
         type="article"
         schema={articleSchema}

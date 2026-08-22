@@ -12,9 +12,11 @@ import {
   verificationStatusLabel,
   verificationStatusTone,
 } from '../lib/articleTrust';
+import { getArticleSeo } from '../lib/articleSeo';
 
 const articleKey = 'best-ai-airdrop-scanner-tools';
-const canonical = 'https://airdropguard.com/articles/best-ai-airdrop-scanner-tools';
+const articleSeo = getArticleSeo(articleKey);
+const canonical = articleSeo.canonical;
 
 const articleBlocks = [
   { type: 'p', text: 'People searching for the best AI airdrop scanner tools usually want one thing: less noise and fewer mistakes. In 2026, there are more projects, more campaigns, and more fake opportunities than most users can manually evaluate every day.' },
@@ -122,8 +124,8 @@ export default function BestAiAirdropScannerToolsPage() {
   return (
     <main className="min-h-screen bg-slate-950 px-4 py-10 text-white sm:px-6 lg:px-8">
       <SEO
-        title="Best AI Airdrop Scanner Tools | AirdropGuard"
-        description="Discover how to evaluate the best AI airdrop scanner tools with practical criteria for signal quality, scam detection, and wallet safety."
+        title={articleSeo.title as string}
+        description={articleSeo.description}
         canonical={canonical}
         type="article"
         schema={articleSchema}

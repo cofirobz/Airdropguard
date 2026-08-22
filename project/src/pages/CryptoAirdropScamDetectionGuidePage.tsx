@@ -12,9 +12,11 @@ import {
   verificationStatusLabel,
   verificationStatusTone,
 } from '../lib/articleTrust';
+import { getArticleSeo } from '../lib/articleSeo';
 
 const articleKey = 'crypto-airdrop-scam-detection-guide';
-const canonical = 'https://airdropguard.com/articles/crypto-airdrop-scam-detection-guide';
+const articleSeo = getArticleSeo(articleKey);
+const canonical = articleSeo.canonical;
 
 const articleBlocks = [
   { type: 'p', text: 'This crypto airdrop scam detection guide is for users who want a practical way to avoid expensive mistakes. Scam tactics in 2026 are more polished than ever, from fake claim portals to impersonation accounts and poisoned links in community channels.' },
@@ -121,8 +123,8 @@ export default function CryptoAirdropScamDetectionGuidePage() {
   return (
     <main className="min-h-screen bg-slate-950 px-4 py-10 text-white sm:px-6 lg:px-8">
       <SEO
-        title="Crypto Airdrop Scam Detection Guide | AirdropGuard"
-        description="Learn how to detect crypto airdrop scams with practical checks, wallet safety warnings, and a beginner-friendly risk workflow."
+        title={articleSeo.title as string}
+        description={articleSeo.description}
         canonical={canonical}
         type="article"
         schema={articleSchema}
