@@ -1557,7 +1557,7 @@ export default function CustomerDashboard() {
                 ) : (
                   <button
                     type="button"
-                    onClick={openCopilot}
+                    onClick={() => openCopilot()}
                     className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-cyan-300/45 bg-gradient-to-r from-cyan-500/36 to-blue-500/34 px-4 text-xs font-black text-white shadow-[0_14px_34px_rgba(6,182,212,0.28)] transition-colors hover:from-cyan-500/48 hover:to-blue-500/45"
                   >
                     <AiOrb className="h-3.5 w-3.5" />
@@ -1617,7 +1617,7 @@ export default function CustomerDashboard() {
             <p className="text-xs text-cyan-100">Safer airdrops, smarter decisions.</p>
             <button
               type="button"
-              onClick={openCopilot}
+              onClick={() => openCopilot()}
               className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-500 px-4 py-2 text-xs font-black text-white shadow-[0_12px_28px_rgba(14,165,233,0.34)]"
             >
               <AiOrb className="h-4 w-4" />
